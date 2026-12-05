@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KerjaKu AI — Asisten Lamaran Kerja Indonesia</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-pattern" aria-hidden="true">
+    <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+    <span class="ring r1"></span><span class="ring r2"></span><span class="sq s1"></span><span class="sq s2"></span>
+  </div>
+  <div class="hero-inner">
+    <div class="logo">💼 KerjaKu <span>AI</span></div>
+    <h1>Lamaran kerja yang <em>lolos filter ATS</em>,<br>dibuat dalam 2 menit.</h1>
+    <p class="tagline">Asisten AI untuk pencari kerja Indonesia — tempel lowongan &amp; CV, dapatkan skor kecocokan, kata kunci yang hilang, surat lamaran, dan latihan wawancara. <strong>100% gratis. 100% on-device — data Anda tidak pernah keluar dari perangkat ini.</strong></p>
+    <div class="stats">
+      <div class="stat"><b>Rp 0</b><span>selamanya gratis</span></div>
+      <div class="stat"><b>0 byte</b><span>data terkirim ke server</span></div>
+      <div class="stat"><b>50+</b><span>keterampilan dikenali</span></div>
+      <div class="stat"><b>3 alat</b><span>analisis · wawancara · cek CV</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="analisis" role="tab">🔍 Analisis Lamaran</button>
+  <button class="tab" data-tab="wawancara" role="tab">🎤 Latihan Wawancara</button>
+  <button class="tab" data-tab="cekcv" role="tab">✅ Cek CV (ATS)</button>
+</nav>
+
+<main>
+  <!-- ============ TAB 1: ANALISIS ============ -->
+  <section id="tab-analisis" class="panel active">
+    <div class="grid2">
+      <div class="card input-card">
+        <h2>📋 Lowongan Kerja</h2>
+        <p class="hint">Tempel teks lowongan dari Jobstreet, LinkedIn, atau grup loker.</p>
+        <textarea id="jdInput" rows="9" placeholder="Contoh: Posisi: Staff Administrasi — Perusahaan: PT Maju Bersama — Kami mencari Staff Administrasi yang menguasai Microsoft Excel..."></textarea>
+        <h2>🧾 CV Anda</h2>
+        <p class="hint">Tempel isi CV Anda (teks biasa).</p>
+        <textarea id="cvInput" rows="9" placeholder="Nama: ... Pengalaman: ... Keterampilan: ..."></textarea>
+        <div class="row">
+          <input id="nameInput" type="text" placeholder="Nama Anda (untuk surat lamaran)">
+          <select id="langSelect"><option value="id">Surat: Bahasa Indonesia</option><option value="en">Surat: English</option></select>
+        </div>
+        <div class="row">
+          <button id="sampleBtn" class="btn ghost">✨ Muat Contoh</button>
+          <button id="analyzeBtn" class="btn primary">🚀 Analisis Sekarang</button>
+        </div>
+      </div>
+
+      <div class="card result-card" id="resultCard">
+        <div id="emptyState" class="empty">
+          <div class="empty-art">🎯</div>
+          <h3>Belum ada hasil</h3>
+          <p>Klik <b>“Muat Contoh”</b> lalu <b>“Analisis Sekarang”</b> — atau tempel lowongan &amp; CV Anda sendiri. Skor, kata kunci, poin CV baru, dan surat lamaran akan muncul di sini.</p>
+          <ul class="empty-list">
+            <li>📊 Skor kecocokan ATS 0–100</li>
+            <li>🔑 Kata kunci yang cocok &amp; yang hilang</li>
+            <li>✍️ Poin CV ditulis ulang + surat lamaran</li>
+          </ul>
+        </div>
+        <div id="resultBody" hidden>
+          <div class="score-row">
+            <svg class="donut" viewBox="0 0 120 120" width="132" height="132">
+              <circle cx="60" cy="60" r="52" class="donut-bg"/>
+              <circle id="donutFg" cx="60" cy="60" r="52" class="donut-fg"/>
+              <text id="donutText" x="60" y="58" class="donut-num">0</text>
+              <text x="60" y="78" class="donut-label">/ 100</text>
+            </svg>
+            <div>
+              <h3 id="verdictText"></h3>
+              <div class="subscores">
+                <div><span>Keterampilan</span><b id="subSkill"></b></div>
+                <div><span>Kata kunci</span><b id="subKw"></b></div>
+                <div><span>Format CV</span><b id="subFmt"></b></div>
+              </div>
+            </div>
+          </div>
+          <h3>✅ Kata kunci yang cocok <span class="count" id="matchCount"></span></h3>
+          <div class="chips" id="matchChips"></div>
+          <h3>⚠️ Kata kunci yang hilang — tambahkan ke CV <span class="count" id="missCount"></span></h3>
+          <div class="chips" id="missChips"></div>
+          <h3>✍️ Poin CV — versi yang diperkuat</h3>
+          <div id="bulletList"></div>
+          <h3>💌 Surat lamaran siap kirim <button class="btn small" id="copyLetterBtn">📋 Salin</button></h3>
+          <pre id="letterOut" class="letter"></pre>
+          <div class="row"><button class="btn primary" id="downloadBtn">⬇️ Unduh Hasil (.txt)</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2: WAWANCARA ============ -->
+  <section id="tab-wawancara" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>🎤 Latihan Wawancara</h2>
+        <p class="hint">Tulis posisi yang dilamar — KerjaKu AI menyusun pertanyaan yang paling mungkin ditanyakan, lengkap dengan kerangka jawaban metode STAR.</p>
+        <input id="roleInput" type="text" placeholder="Contoh: Staff Administrasi / Staff Gudang / Pelayan Resto">
+        <div class="row">
+          <button id="sampleRoleBtn" class="btn ghost">✨ Contoh: Staff Gudang</button>
+          <button id="genQBtn" class="btn primary">🎯 Buat Pertanyaan</button>
+        </div>
+        <div class="star-card">
+          <h3>⭐ Metode STAR — cara menjawab pertanyaan perilaku</h3>
+          <ol class="star-list">
+            <li><b>S</b> — Situasi: konteks singkat (di mana, kapan).</li>
+            <li><b>T</b> — Tugas: apa tanggung jawab Anda saat itu.</li>
+            <li><b>A</b> — Aksi: langkah konkret yang ANDA lakukan.</li>
+            <li><b>R</b> — Hasil: angka/dampak nyata (mis. 30% lebih cepat).</li>
+          </ol>
+        </div>
+      </div>
+      <div class="card" id="qCard">
+        <div class="empty" id="qEmpty">
+          <div class="empty-art">🎙️</div>
+          <h3>Belum ada pertanyaan</h3>
+          <p>Klik <b>“Buat Pertanyaan”</b> untuk melihat daftar pertanyaan wawancara yang disesuaikan dengan posisi Anda.</p>
+        </div>
+        <div id="qList" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 3: CEK CV ============ -->
+  <section id="tab-cekcv" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>✅ Cek CV (Ramah ATS)</h2>
+        <p class="hint">Sistem rekrutmen (ATS) membaca CV sebagai teks. Cek ini menemukan hal-hal yang membuat CV Anda terlewat — sebelum Anda mengirimnya.</p>
+        <textarea id="cvCheckInput" rows="12" placeholder="Tempel isi CV Anda di sini..."></textarea>
+        <div class="row">
+          <button id="sampleCvBtn" class="btn ghost">✨ Muat Contoh CV</button>
+          <button id="checkCvBtn" class="btn primary">🔎 Periksa CV Saya</button>
+        </div>
+      </div>
+      <div class="card" id="cvResultCard">
+        <div class="empty" id="cvEmpty">
+          <div class="empty-art">📄</div>
+          <h3>Belum diperiksa</h3>
+          <p>Tempel CV lalu klik <b>“Periksa CV Saya”</b>. Hasil pemeriksaan 8 poin penting ATS akan muncul di sini.</p>
+        </div>
+        <div id="cvResultBody" hidden>
+          <div class="score-row">
+            <svg class="donut" viewBox="0 0 120 120" width="110" height="110">
+              <circle cx="60" cy="60" r="52" class="donut-bg"/>
+              <circle id="cvDonutFg" cx="60" cy="60" r="52" class="donut-fg"/>
+              <text id="cvDonutText" x="60" y="58" class="donut-num">0</text>
+              <text x="60" y="78" class="donut-label">/ 100</text>
+            </svg>
+            <div><h3 id="cvVerdict"></h3><p class="hint" id="cvSummary"></p></div>
+          </div>
+          <div id="findingList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>KerjaKu AI</strong> — dibuat untuk SLAY HACKS 2026. Mesin NLP berjalan sepenuhnya di perangkat Anda: tidak ada server, tidak ada API key, tidak ada data yang dikirim ke mana pun. Kode sumber terbuka &amp; gratis untuk pencari kerja Indonesia. 🇮🇩</p>
+</footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
